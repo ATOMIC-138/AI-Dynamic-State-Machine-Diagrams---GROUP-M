@@ -1,7 +1,7 @@
 /** SVG rendering of a VisibleGraph. Stateless: all behaviour comes in through `handlers`. */
 import type { MouseEvent, PointerEvent, Ref } from 'react';
 import type { Point, VisibleEdge, VisibleGraph, VisibleNode, VisibleRegion } from '../types/graph';
-import { boxCenter, drawEdges, polylinePath, type Viewport } from './geometry';
+import { boxCenter, drawEdges, polylineMidpoint, polylinePath, type Viewport } from './geometry';
 import type { Mode, Selection } from './useDiagramInteraction';
 
 export interface CanvasHandlers {
@@ -11,6 +11,7 @@ export interface CanvasHandlers {
   onNodePointerDown(event: PointerEvent, node: VisibleNode): void;
   onNodeContextMenu(event: MouseEvent, node: VisibleNode): void;
   onEdgePointerDown(event: PointerEvent, edge: VisibleEdge): void;
+  onEdgeContextMenu(event: MouseEvent, edge: VisibleEdge): void;
   onEdgeDoubleClick(event: MouseEvent, edge: VisibleEdge): void;
   onWaypointPointerDown(event: PointerEvent, edge: VisibleEdge, waypoints: Point[], index: number): void;
   onWaypointContextMenu(event: MouseEvent, edge: VisibleEdge, index: number): void;
@@ -112,11 +113,21 @@ export function DiagramCanvas({
               data-edge-id={edge.id}
               onPointerDown={(event) => handlers.onEdgePointerDown(event, edge)}
               onDoubleClick={(event) => handlers.onEdgeDoubleClick(event, edge)}
+              onContextMenu={(event) => handlers.onEdgeContextMenu(event, edge)}
             >
               <title>{`${edge.originalSource} → ${edge.originalTarget}${edge.label ? `：${edge.label}` : ''}`}</title>
               <path className="edge-line" d={path} markerEnd={`url(#${selected ? 'arrow-selected' : 'arrow'})`} />
               {/* Wide invisible stroke so thin lines are easy to hit at any zoom. */}
               <path className="edge-hit" d={path} strokeWidth={14 / viewport.scale} />
+              {edge.label && (
+                <text
+                  className="edge-label"
+                  x={polylineMidpoint(points).x}
+                  y={polylineMidpoint(points).y - 12}
+                >
+                  {edge.label}
+                </text>
+              )}
             </g>
           );
         })}

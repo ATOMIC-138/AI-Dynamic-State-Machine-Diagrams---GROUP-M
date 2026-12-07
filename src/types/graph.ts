@@ -22,12 +22,30 @@ export interface StateNode {
   isUserCreated?: boolean;
 }
 
+/**
+ * Shared, structured transition data expected from the process-algebra converter.
+ * Optional because older Group M diagrams contain only a free-form edge label.
+ * This is an integration proposal, not a parser for process algebra syntax.
+ */
+export interface AugmentedInteraction {
+  condition?: { trigger?: string; guard?: string; inheritedGuards?: string[] };
+  wrapper?: { precode?: string; postcode?: string };
+  behavior?: {
+    /** Interaction's human-readable name, editable by Group C Member 2. */
+    name?: string;
+    /** Optional diagram-specific name; edited by another component. */
+    smdName?: string;
+    definition?: { kind: 'reference' | 'callSignature'; value: string };
+  };
+}
+
 export interface TransitionEdge {
   id: string;
   source: string;
   target: string;
   label?: string;
   waypoints: Point[];
+  augmentedInteraction?: AugmentedInteraction;
   isUserCreated?: boolean;
 }
 
@@ -70,6 +88,7 @@ export interface ExternalEdgeInput {
   source: string;
   target: string;
   label?: string;
+  augmentedInteraction?: AugmentedInteraction;
 }
 
 export interface ExternalRegionInput {

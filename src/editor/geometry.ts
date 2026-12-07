@@ -147,6 +147,27 @@ export function contentBoxes(graph: VisibleGraph): Box[] {
   return [...graph.nodes, ...graph.regions, ...arrows];
 }
 
+/** Midpoint measured along the actual route, including bends and self-loops. */
+export function polylineMidpoint(points: Point[]): Point {
+  if (points.length === 0) return { x: 0, y: 0 };
+  if (points.length === 1) return points[0];
+  const lengths = points.slice(1).map((point, index) => Math.hypot(point.x - points[index].x, point.y - points[index].y));
+  const halfway = lengths.reduce((total, len) => total + len, 0) / 2;
+  let walked = 0;
+  for (let i = 0; i < lengths.length; i++) {
+    const length = lengths[i];
+    if (walked + length >= halfway) {
+      const ratio = length === 0 ? 0 : (halfway - walked) / length;
+      return {
+        x: points[i].x + (points[i + 1].x - points[i].x) * ratio,
+        y: points[i].y + (points[i + 1].y - points[i].y) * ratio,
+      };
+    }
+    walked += length;
+  }
+  return points[points.length - 1];
+}
+
 export function polylinePath(points: Point[]): string {
   return points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`).join(' ');
 }

@@ -123,6 +123,54 @@ button:disabled {
   background: #eef2ff;
 }
 
+/* Group C Member 2: behavior menu and minimal visible transition label. */
+.behavior-context-menu {
+  min-width: 265px;
+  max-width: min(420px, 85vw);
+  max-height: 70vh;
+  overflow: auto;
+  font-size: 0.85rem;
+}
+.behavior-menu-title {
+  font-weight: 700;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+.behavior-edge-id { color: #6b7280; font-weight: 400; }
+.behavior-menu-details {
+  margin: 0.5rem;
+  display: grid;
+  grid-template-columns: 82px minmax(0, 1fr);
+  gap: 0.35rem 0.6rem;
+}
+.behavior-menu-details dt { color: #6b7280; }
+.behavior-menu-details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.behavior-edit-form {
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.behavior-edit-form input {
+  width: 100%;
+  border: 1px solid #94a3b8;
+  border-radius: 5px;
+  padding: 0.4rem;
+  font: inherit;
+}
+.behavior-menu-actions { display: flex; gap: 0.4rem; }
+.edge-label {
+  fill: #111827;
+  font-size: 12px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  cursor: context-menu;
+  user-select: none;
+}
+
 /* Diagram */
 
 .diagram-canvas {

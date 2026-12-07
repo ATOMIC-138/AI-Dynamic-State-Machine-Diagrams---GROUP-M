@@ -13,6 +13,7 @@ import { useDiagramInteraction } from './editor/useDiagramInteraction';
 import type { LayoutComparison, LayoutMetrics, StateMachineDocument } from './types/graph';
 import { MetricsPanel } from './ui/MetricsPanel';
 import { Toolbar } from './ui/Toolbar';
+import { BehaviorContextMenu } from './ui/BehaviorContextMenu';
 
 const SAVE_FILE_NAME = 'state-machine-layout.json';
 
@@ -52,6 +53,12 @@ export function App() {
       fail(action, error);
     }
   };
+
+  // Find a real edge by its stable id before opening the behavior inspector.
+  const behaviorMenu = editor.menu?.kind === 'behavior' ? editor.menu : null;
+  const behaviorEdge = behaviorMenu
+    ? doc?.edges.find((edge) => edge.id === behaviorMenu.edgeId)
+    : undefined;
 
   const [startOpenRequest] = useState(trackLatestRequest);
 
@@ -122,12 +129,21 @@ export function App() {
             handlers={editor.handlers}
           />
           {!doc && <p className="canvas-hint">載入範例或匯入外部 JSON 開始</p>}
-          {editor.menu && (
+          {editor.menu?.kind === 'region' && (
             <div className="context-menu" role="menu" style={{ left: editor.menu.x, top: editor.menu.y }}>
               <button type="button" role="menuitem" onClick={editor.runMenuAction}>
                 {editor.menu.collapse ? 'Collapse Region' : 'Expand Region'}
               </button>
             </div>
+          )}
+          {behaviorMenu && behaviorEdge && (
+            <BehaviorContextMenu
+              key={behaviorMenu.edgeId}
+              edge={behaviorEdge}
+              position={{ x: behaviorMenu.x, y: behaviorMenu.y }}
+              onRename={editor.renameTransitionInteraction}
+              onClose={editor.closeMenu}
+            />
           )}
         </section>
         <MetricsPanel current={metrics} comparison={comparison} />
