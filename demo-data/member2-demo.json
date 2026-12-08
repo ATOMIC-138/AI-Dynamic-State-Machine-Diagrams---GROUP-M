@@ -1,0 +1,33 @@
+{
+  "nodes": [
+    { "id": "idle", "label": "Idle" },
+    { "id": "processing", "label": "Processing" },
+    { "id": "done", "label": "Done" }
+  ],
+  "edges": [
+    {
+      "id": "start-order",
+      "source": "idle",
+      "target": "processing",
+      "augmentedInteraction": {
+        "condition": { "trigger": "signal[start]", "guard": "ready" },
+        "wrapper": { "precode": "i = 0", "postcode": "i++" },
+        "behavior": {
+          "name": "Process Order",
+          "definition": { "kind": "reference", "value": "ProcessOrder" }
+        }
+      }
+    },
+    {
+      "id": "finish-order",
+      "source": "processing",
+      "target": "done",
+      "augmentedInteraction": {
+        "behavior": {
+          "name": "Calculate Total",
+          "definition": { "kind": "callSignature", "value": "Calculator.add(In: x, y; Out: result)" }
+        }
+      }
+    }
+  ]
+}

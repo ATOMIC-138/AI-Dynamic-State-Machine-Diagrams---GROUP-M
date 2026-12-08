@@ -7,6 +7,7 @@ import type { Point, StateMachineDocument, VisibleGraph } from '../types/graph';
 import { backend } from './backend';
 import type { CanvasHandlers } from './DiagramCanvas';
 import { createState, createTransition, dragNode, insertAt, removeAt, replaceAt } from './editorActions';
+import { renameInteraction } from './behaviorMenuModel';
 import {
   contentBoxes,
   drawEdges,
@@ -21,13 +22,9 @@ export type Mode = 'select' | 'add-state' | 'add-transition';
 
 export type Selection = { type: 'node'; id: string } | { type: 'edge'; id: string; waypoint: number | null };
 
-export interface ContextMenu {
-  /** Canvas-relative screen position. */
-  x: number;
-  y: number;
-  regionId: string;
-  collapse: boolean;
-}
+export type ContextMenu =
+  | { kind: 'region'; x: number; y: number; regionId: string; collapse: boolean }
+  | { kind: 'behavior'; x: number; y: number; edgeId: string };
 
 // `start` is in client coordinates. Edits are applied to the document captured
 // when the drag began, so intermediate positions leave no trace.
@@ -212,7 +209,7 @@ export function useDiagramInteraction(
     onRegionContextMenu(event, regionId) {
       event.preventDefault();
       event.stopPropagation();
-      setMenu({ ...canvasPoint(event), regionId, collapse: true });
+      setMenu({ kind: 'region', ...canvasPoint(event), regionId, collapse: true });
     },
 
     onNodePointerDown(event, node) {
@@ -251,7 +248,7 @@ export function useDiagramInteraction(
       event.stopPropagation();
       setMenu(
         node.kind === 'collapsed-region'
-          ? { ...canvasPoint(event), regionId: node.sourceRegionId ?? node.id, collapse: false }
+          ? { kind: 'region', ...canvasPoint(event), regionId: node.sourceRegionId ?? node.id, collapse: false }
           : null,
       );
     },
@@ -263,6 +260,14 @@ export function useDiagramInteraction(
       setMenu(null);
       setSelection({ type: 'edge', id: edge.id, waypoint: null });
       if (edge.isRedirected) notify('這是收合後改接的連線，展開區域後才能編輯路徑。');
+    },
+
+    onEdgeContextMenu(event, edge) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!doc || mode !== 'select') return;
+      setSelection({ type: 'edge', id: edge.id, waypoint: null });
+      setMenu({ kind: 'behavior', ...canvasPoint(event), edgeId: edge.id });
     },
 
     onEdgeDoubleClick(event, edge) {
@@ -292,11 +297,20 @@ export function useDiagramInteraction(
   };
 
   const runMenuAction = () => {
-    if (!doc || !menu) return;
+    if (!doc || !menu || menu.kind !== 'region') return;
     setDoc(backend.toggleRegionCollapse(doc, menu.regionId, menu.collapse));
     setSelection(null);
     setMode('select');
   };
+
+  const renameTransitionInteraction = (edgeId: string, newName: string) => {
+    if (!doc) return;
+    setDoc(renameInteraction(doc, edgeId, newName));
+    setMenu(null);
+    notify(`Interaction name updated on transition ${edgeId}.`);
+  };
+
+  const closeMenu = () => setMenu(null);
 
   return {
     svgRef,
@@ -309,6 +323,8 @@ export function useDiagramInteraction(
     selection,
     menu,
     runMenuAction,
+    renameTransitionInteraction,
+    closeMenu,
     handlers,
     fitToView,
     reset,

@@ -16,6 +16,7 @@ const handlers: CanvasHandlers = {
   onNodePointerDown: noop,
   onNodeContextMenu: noop,
   onEdgePointerDown: noop,
+  onEdgeContextMenu: noop,
   onEdgeDoubleClick: noop,
   onWaypointPointerDown: noop,
   onWaypointContextMenu: noop,

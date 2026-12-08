@@ -6,6 +6,7 @@ import type {
   StateNode,
   TransitionEdge,
 } from '../types/graph';
+import { parseAugmentedInteraction } from './augmentedInteraction';
 
 const DEFAULT_NODE_WIDTH = 120;
 const DEFAULT_NODE_HEIGHT = 50;
@@ -212,6 +213,7 @@ export function importExternalGraph(
       source: e.source,
       target: e.target,
       label: typeof e.label === 'string' ? e.label : undefined,
+      augmentedInteraction: parseAugmentedInteraction(e.augmentedInteraction),
       waypoints: [],
       isUserCreated: false,
     };
@@ -393,6 +395,7 @@ export function loadSavedDocument(rawJson: string | unknown): StateMachineDocume
       source: e.source,
       target: e.target,
       label: typeof e.label === 'string' ? e.label : undefined,
+      augmentedInteraction: parseAugmentedInteraction(e.augmentedInteraction),
       waypoints: e.waypoints.map((wp, wIdx) =>
         parsePoint(wp, `edge ${e.id}.waypoints[${wIdx}]`),
       ),
